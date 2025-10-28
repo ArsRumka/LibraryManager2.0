@@ -15,5 +15,7 @@ namespace LibraryManager.Application.Abstractions.IRepositories
         public Task CreateAsync(Book book);
         public Task UpdateAsync(Book book);
         public Task DeleteByIdAsync(int id);
+        public Task<IEnumerable<Book>> GetBooksByTitleAsync(string title);
+        public Task<IEnumerable<Book>> GetBooksAfterYearAsync(int year);
     }
 }

@@ -14,5 +14,7 @@ namespace LibraryManager.Application.Abstractions.IRepositories
         public Task CreateAsync(Author author);
         public Task UpdateAsync(Author author);
         public Task DeleteByIdAsync(int id);
+        public Task<IEnumerable<Author>> GetAuthorsByBooksCountAsync(int count);
+        public Task<IEnumerable<Author>> GetByNameAsync(string name);
     }
 }

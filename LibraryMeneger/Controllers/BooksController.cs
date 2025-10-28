@@ -4,6 +4,7 @@ using LibraryManager.Presentation.DTOs.BookDto.Request;
 using LibraryManager.Presentation.DTOs.BookDto.Response;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using static System.Reflection.Metadata.BlobBuilder;
 
 namespace LibraryManager.Presentation.Controllers
 {
@@ -58,7 +59,16 @@ namespace LibraryManager.Presentation.Controllers
             };
 
             await _bookService.CreateAsync(book);
-            return CreatedAtAction(nameof(GetById), new { id = book.Id }, book);
+
+            var response = new BookResponseDto
+            {
+                Id = book.Id,
+                Title = book.Title,
+                PublishedYear = book.PublishedYear,
+                AuthorId = book.AuthorId
+            };
+
+            return CreatedAtAction(nameof(GetById), new { id = book.Id }, response);
         }
 
         [HttpPut("{id}")]
@@ -82,6 +92,34 @@ namespace LibraryManager.Presentation.Controllers
         {
             await _bookService.DeleteByIdAsync(id);
             return NoContent();
+        }
+
+        [HttpGet("after-year/{year}")]
+        public async Task<IActionResult> GetBooksAfterYearAsync(int year)
+        {
+            var books = await _bookService.GetBooksAfterYearAsync(year);
+            var response = books.Select(b => new BookResponseDto
+            {
+                Id = b.Id,
+                Title = b.Title,
+                PublishedYear = b.PublishedYear,
+                AuthorId = b.AuthorId
+            });
+            return Ok(response);
+        }
+
+        [HttpGet("search/{title}")]
+        public async Task<IActionResult> GetBooksByTitleAsync(string title)
+        {
+            var books = await _bookService.GetBooksByTitleAsync(title);
+            var response = books.Select(b => new BookResponseDto
+            {
+                Id = b.Id,
+                Title = b.Title,
+                PublishedYear = b.PublishedYear,
+                AuthorId = b.AuthorId
+            });
+            return Ok(response);
         }
     }
 }

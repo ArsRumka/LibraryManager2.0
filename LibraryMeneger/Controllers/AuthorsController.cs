@@ -55,7 +55,15 @@ namespace LibraryManager.Presentation.Controllers
             };
 
             await _authorService.CreateAsync(author);
-            return CreatedAtAction(nameof(GetById), new { id = author.Id }, author);
+
+            var response = new AuthorResponseDto
+            {
+                Id = author.Id,
+                Name = author.Name,
+                DateOfBirthday = author.DateOfBirthday
+            };
+
+            return CreatedAtAction(nameof(GetById), new { id = author.Id }, response);
         }
 
         [HttpPut("{id}")]
@@ -78,6 +86,32 @@ namespace LibraryManager.Presentation.Controllers
         {
             await _authorService.DeleteByIdAsync(id);
             return NoContent();
+        }
+
+        [HttpGet("with-books/{count}")]
+        public async Task<IActionResult> GetAuthorsWithBooksCount(int count)
+        {
+            var authors = await _authorService.GetAuthorsWithCountBooksAsync(count);
+            var response = authors.Select(a => new AuthorResponseDto
+            {
+                Id = a.Id,
+                Name = a.Name,
+                DateOfBirthday = a.DateOfBirthday
+            });
+            return Ok(response);
+        }
+
+        [HttpGet("search/{namePart}")]
+        public async Task<IActionResult> GetByName(string namePart)
+        {
+            var authors = await _authorService.GetAuthorsByNameAsync(namePart);
+            var response = authors.Select(a => new AuthorResponseDto
+            {
+                Id = a.Id,
+                Name = a.Name,
+                DateOfBirthday = a.DateOfBirthday
+            });
+            return Ok(response);
         }
     }
 }

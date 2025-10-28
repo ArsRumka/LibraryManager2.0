@@ -1,63 +1,80 @@
 ﻿using LibraryManager.Application.Abstractions.IRepositories;
 using LibraryManager.Domain.Entities;
 using LibraryManager.Infrastructure.DB;
-using System;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace LibraryManager.Infrastructure.Repositories
 {
-    public class BookRepository:IBookRepository
+    public class BookRepository : IBookRepository
     {
-        private readonly ApplicationContext _context;
+        private readonly LibraryContext _context;
 
-        public BookRepository(ApplicationContext context)
+        public BookRepository(LibraryContext context)
         {
             _context = context;
         }
 
         public async Task<IEnumerable<Book>> GetAllAsync()
         {
-            return await Task.FromResult(_context.Books);
+            return await _context.Books
+                .Include(b => b.Author)
+                .ToListAsync();
         }
 
         public async Task<Book?> GetByIdAsync(int id)
         {
-            var book = _context.Books.FirstOrDefault(b => b.Id == id);
-            return await Task.FromResult(book);
+            return await _context.Books
+                .Include(b => b.Author)
+                .FirstOrDefaultAsync(b => b.Id == id);
+        }
+
+        public async Task<IEnumerable<Book>> GetBooksAfterYearAsync(int year)
+        {
+            return await _context.Books
+                .Include(b => b.Author)
+                .Where(b => b.PublishedYear > year)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Book>> GetBooksByTitleAsync(string title)
+        {
+            return await _context.Books
+                .Include(b => b.Author)
+                .Where(b => b.Title.Contains(title))
+                .ToListAsync();
         }
 
         public async Task CreateAsync(Book book)
         {
-            book.Id = _context.Books.Count == 0
-                ? 1
-                : _context.Books.Max(b => b.Id) + 1;
-
-            _context.Books.Add(book);
-            await Task.CompletedTask;
+            await _context.Books.AddAsync(book);
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateAsync(Book book)
         {
-            var existing = _context.Books.FirstOrDefault(b => b.Id == book.Id);
+            var existing = await _context.Books.FindAsync(book.Id);
             if (existing != null)
             {
                 existing.Title = book.Title;
                 existing.PublishedYear = book.PublishedYear;
                 existing.AuthorId = book.AuthorId;
+
+                _context.Books.Update(existing);
+                await _context.SaveChangesAsync();
             }
-            await Task.CompletedTask;
         }
 
         public async Task DeleteByIdAsync(int id)
         {
-            var book = _context.Books.FirstOrDefault(b => b.Id == id);
+            var book = await _context.Books.FindAsync(id);
             if (book != null)
+            {
                 _context.Books.Remove(book);
-
-            await Task.CompletedTask;
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }

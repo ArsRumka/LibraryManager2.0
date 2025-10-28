@@ -4,7 +4,6 @@ using LibraryManager.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace LibraryManager.Application.Services
@@ -80,6 +79,16 @@ namespace LibraryManager.Application.Services
                 throw new KeyNotFoundException($"Книга с Id={id} не найдена.");
 
             await _bookRepository.DeleteByIdAsync(id);
+        }
+
+        public async Task<IEnumerable<Book>> GetBooksAfterYearAsync(int year)
+        {
+            return await _bookRepository.GetBooksAfterYearAsync(year);
+        }
+
+        public async Task<IEnumerable<Book>> GetBooksByTitleAsync(string title)
+        {
+            return await _bookRepository.GetBooksByTitleAsync(title);
         }
     }
 }

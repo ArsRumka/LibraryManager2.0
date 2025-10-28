@@ -71,5 +71,18 @@ namespace LibraryManager.Application.Services
 
             await _authorRepository.DeleteByIdAsync(id);
         }
+
+        public async Task<IEnumerable<Author>> GetAuthorsByNameAsync(string name)
+        {
+            return await _authorRepository.GetByNameAsync(name);
+        }
+
+        public async Task<IEnumerable<Author>> GetAuthorsWithCountBooksAsync(int count)
+        {
+            if (count < 0)
+                throw new ArgumentException("Количество книг не может быть отрицательным");
+
+            return await _authorRepository.GetAuthorsByBooksCountAsync(count);
+        }
     }
 }

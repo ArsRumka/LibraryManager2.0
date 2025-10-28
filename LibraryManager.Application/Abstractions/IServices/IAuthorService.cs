@@ -15,5 +15,8 @@ namespace LibraryManager.Application.Abstractions.IServices
         public Task CreateAsync(Author author);
         public Task UpdateAsync(int id, Author author);
         public Task DeleteByIdAsync(int id);
+
+        public Task<IEnumerable<Author>> GetAuthorsWithCountBooksAsync(int count);
+        public Task<IEnumerable<Author>> GetAuthorsByNameAsync(string name);
     }
 }

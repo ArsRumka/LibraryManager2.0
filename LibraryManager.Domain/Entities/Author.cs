@@ -12,6 +12,8 @@ namespace LibraryManager.Domain.Entities
         public string Name { get; set; }
         public DateOnly DateOfBirthday { get; set; }
         
+        public ICollection<Book> Books { get; set; } = new List<Book>();
+
         public Author() { }
 
         public Author(string name, DateOnly dateOfBirthday)

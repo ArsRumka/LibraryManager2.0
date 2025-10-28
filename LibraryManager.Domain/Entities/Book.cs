@@ -12,7 +12,7 @@ namespace LibraryManager.Domain.Entities
         public string Title { get; set; }
         public int PublishedYear { get; set; } 
         public int AuthorId { get; set; }
-        public Author? Author { get; set; }
+        public Author? Author { get; set; } = null;
 
         public Book() { }   
 
